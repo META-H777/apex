@@ -1,21 +1,21 @@
 // LIANE — le jeu : un duel de distance contre le fantôme d'un rival, ou en direct contre un ami, un classement Elo, des tenues.
 // Tenir pour saisir la liane, lâcher pour s'élancer. On tombe, c'est fini. La nuit rattrape ceux qui traînent.
 // Les règles du mouvement sont dans jeu.js, le décor dans decor.js, les rivaux dans rivaux.js, les dessins de l'interface dans ui.js.
-import { Jeu, CFG, MONDES, rnd, pilote } from './jeu.js?v=34';
-import { buildDecor, drawTile, PAL, setPalette } from './decor.js?v=34';
-import { corps, poseSinge, dessinerSinge, morpho } from './singe.js?v=34';
-import { ESPECES, COMPETENCES, espece, RARETES, PACKS, cleTenue, euros } from './especes.js?v=34';
-import { chargerPeau, dessinerPeau } from './peau.js?v=34';
-import { PARCOURS, SKINS, skinById, rang, fantome, etat, profil, garder, gain, elo, bouger, acquerir, possede, adversaire, classement, RANGS } from './rivaux.js?v=34';
-import { embleme, ICONE, DEFS, compter } from './ui.js?v=34';
-import { liaison, nouveauCode, nettoyerCode } from './reseau.js?v=34';
-import { creerScene, jouerScene, TEMPS, DANSES, danseDe, creerApercu, jouerApercu, serrerMains, sceneLibre, creerAnnonce, jouerAnnonce, dureeAnnonce } from './fin.js?v=34';
-import { ANIMS, animDe } from './gestes.js?v=34';
-import { infoSaison, recompenses, bilan, ouvrirSaison, noterSaison } from './saison.js?v=34';
-import { chercher, ecartAccepte } from './file.js?v=34';
-import { noterDuel, serieJours, stats, courbe, TROPHEES, MODES, quand, membreDepuis, PAYS, drapeau } from './carriere.js?v=34';
+import { Jeu, CFG, MONDES, rnd, pilote } from './jeu.js?v=35';
+import { buildDecor, drawTile, PAL, setPalette } from './decor.js?v=35';
+import { corps, poseSinge, dessinerSinge, morpho } from './singe.js?v=35';
+import { ESPECES, COMPETENCES, espece, RARETES, PACKS, cleTenue, euros } from './especes.js?v=35';
+import { chargerPeau, dessinerPeau } from './peau.js?v=35';
+import { PARCOURS, SKINS, skinById, rang, fantome, etat, profil, garder, gain, elo, bouger, acquerir, possede, adversaire, classement, RANGS } from './rivaux.js?v=35';
+import { embleme, ICONE, DEFS, compter } from './ui.js?v=35';
+import { liaison, nouveauCode, nettoyerCode } from './reseau.js?v=35';
+import { creerScene, jouerScene, TEMPS, DANSES, danseDe, creerApercu, jouerApercu, serrerMains, sceneLibre, creerAnnonce, jouerAnnonce, dureeAnnonce } from './fin.js?v=35';
+import { ANIMS, animDe } from './gestes.js?v=35';
+import { infoSaison, recompenses, bilan, ouvrirSaison, noterSaison } from './saison.js?v=35';
+import { chercher, ecartAccepte } from './file.js?v=35';
+import { noterDuel, serieJours, stats, courbe, TROPHEES, MODES, quand, membreDepuis, PAYS, drapeau } from './carriere.js?v=35';
 
-const VERSION = 'v0.22';
+const VERSION = 'v0.23';
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -50,7 +50,7 @@ function resize() {
 function liberer(d, vu = new Set()) { if (!d || typeof d !== 'object' || vu.has(d)) return; vu.add(d); if (typeof d.getContext === 'function') { d.width = d.height = 0; return; } for (const k in d) liberer(d[k], vu); }
 
 // ---------- L'état de la partie ----------
-let jeu, M, B, pil, camX = 0, camLead = 3, camDy = 0, time = 0, last = performance.now() / 1000;
+let jeu, M, B, pil, camX = 0, camLead = 3, camDy = 0, zoom = 1, time = 0, last = performance.now() / 1000;
 let phase = 'accueil';                 // accueil, course ou fin
 let parcours = PARCOURS[0], rival = null, G = null, Bg = null, t = 0, mortT = 0, depasse = false, ecartT = -9;
 let classe = false, parti = false, aLever = false, appuiFrais = false;     // duel classé ou non ; premier geste fait ; un lever de doigt en attente du prochain pas
@@ -92,7 +92,7 @@ function majInstaller() { $('bInstaller').hidden = installee || !tactile || !!pr
 function avance(elo) { const r = rang(elo); if (!r.suivant) return 1; const bas = r.i ? r.bas : 700; return clamp((elo - bas) / (r.suivant[0] - bas), 0.04, 1); }
 const suite = (elo) => { const r = rang(elo); return r.suivant ? r.suivant[1] + ' dans ' + (r.suivant[0] - elo) + ' pts' : 'rang le plus haut'; };
 const ordinal = (n) => n + (n === 1 ? 'er' : 'e');
-const visage = (e) => `singes/${e.id}-portrait.png?v=34`;
+const visage = (e) => `singes/${e.id}-portrait.png?v=35`;
 function majAccueil() {
   const r = rang(profil.elo), cl = classement(), pos = cl.findIndex((c) => c.moi) + 1;
   $('aEmb').innerHTML = embleme(r.i, 46); $('aElo').textContent = profil.elo; $('aRang').textContent = r.nom; $('aBarre').style.width = avance(profil.elo) * 100 + '%'; $('aSuite').textContent = suite(profil.elo);
@@ -988,19 +988,30 @@ function frame() {
 
   // Le ciel, puis les plans de forêt avec leurs nappes de brume, puis les rayons.
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  // La caméra respire : elle s'approche un peu quand le singe se balance lentement, et recule quand il s'envole vite.
+  // Centrée sur le singe, pour qu'il ne bouge pas à l'écran. Hors course, elle revient à sa place.
+  const vit = Math.hypot(M.vx || 0, M.vy || 0), zc = phase === 'course' && !scn ? 1 + 0.07 * (1 - clamp(vit / 13, 0, 1)) : 1;
+  zoom += (zc - zoom) * Math.min(1, dt * 1.2);
+  { const cx = X(M.x), cy = Y(M.y); ctx.setTransform(zoom, 0, 0, zoom, cx * (1 - zoom), cy * (1 - zoom)); }
   ctx.drawImage(D.sky, 0, 0);
   const mist = (yw, h, a) => { const y = baseY - yw * S + camDy * 0.3, g = ctx.createLinearGradient(0, y - h * S, 0, y + h * S * 0.6); g.addColorStop(0, `rgba(${PAL.mist},0)`); g.addColorStop(0.6, `rgba(${PAL.mist},${a})`); g.addColorStop(1, `rgba(${PAL.mist},0)`); ctx.fillStyle = g; ctx.fillRect(0, y - h * S, W, h * S * 1.6); };
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < D.layers.length; i++) {
     const Ly = D.layers[i];
     if (i === 3) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.75 + 0.2 * Math.sin(time * 0.23); ctx.drawImage(D.rays, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     drawTile(ctx, Ly.c, D.TW, camX * S * Ly.par, camDy * Ly.par, W);
-    mist([3.2, 2.5, 1.7, 0.9][i], [2.2, 2, 2.2, 2.6][i], [0.3, 0.3, 0.26, 0.2][i] * (0.9 + 0.1 * Math.sin(time * 0.31 + i)));
+    mist([3.2, 2.5, 1.7, 1.2, 0.9][i], [2.2, 2, 2.2, 2.4, 2.6][i], [0.3, 0.3, 0.26, 0.24, 0.2][i] * (0.9 + 0.1 * Math.sin(time * 0.31 + i)));
     if (i === 1) {            // un vol d'oiseaux, très loin, de temps en temps
       birds.t -= dt; if (birds.t < 0 && birds.x < -60) { birds.x = W / S + 4; birds.y = 7 + Math.random() * 3.5; birds.t = 16 + Math.random() * 18; }
       if (birds.x > -60) { birds.x -= dt * 2.2; ctx.strokeStyle = PAL.layers[2].top; ctx.lineWidth = Math.max(1, S * 0.035); ctx.lineCap = 'round'; ctx.beginPath();
         for (let k = 0; k < 6; k++) { const bx = (birds.x + k * 0.55 + (k % 2) * 0.3) * S, by = baseY - (birds.y + (k % 3) * 0.3 - k * 0.08) * S, fl = Math.sin(time * 7 + k * 1.3) * S * 0.09, w = S * 0.16; ctx.moveTo(bx - w, by - fl); ctx.quadraticCurveTo(bx - w * 0.4, by - S * 0.05, bx, by); ctx.quadraticCurveTo(bx + w * 0.4, by - S * 0.05, bx + w, by - fl); }
         ctx.stroke(); }
     }
+  }
+  // Téléphone debout : sous le singe, les étages de la forêt qui descendent vers la vallée, chacun dans sa nappe de brume.
+  if (D.abime) for (const R of D.abime) {
+    const y = R.y + camDy * R.par, g = ctx.createLinearGradient(0, y - S * 3, 0, y + S * 2); g.addColorStop(0, `rgba(${PAL.mist},0)`); g.addColorStop(0.6, `rgba(${PAL.mist},${0.22 + 0.04 * Math.sin(time * 0.3 + R.par * 9)})`); g.addColorStop(1, `rgba(${PAL.mist},0)`);
+    ctx.fillStyle = g; ctx.fillRect(0, y - S * 3, W, S * 5);
+    drawTile(ctx, R.c, D.TW, camX * S * R.par, y, W);
   }
   // Les lucioles : elles s'allument et s'éteignent lentement.
   ctx.globalCompositeOperation = 'lighter';
@@ -1018,7 +1029,7 @@ function frame() {
 
   // Le plan du jeu : le feuillage du haut, les lianes, le fantôme du rival, l'arc doré, le singe, la cime du bas.
   drawTile(ctx, D.top.c, D.TW, camX * S, D.top.y + camDy, W);
-  if (D.top.y + camDy > -S * 2) { ctx.fillStyle = PAL.play.bot; ctx.fillRect(0, 0, W, Math.ceil(D.top.y + camDy + S * 2)); }      // au-dessus : l'épaisseur du feuillage
+  if (!D.abime && D.top.y + camDy > -S * 2) { ctx.fillStyle = PAL.play.bot; ctx.fillRect(0, 0, W, Math.ceil(D.top.y + camDy + S * 2)); }      // au-dessus : l'épaisseur du feuillage
   if (D.rangs) for (const R of D.rangs.haut) drawTile(ctx, R.c, D.TW, camX * S * R.par, R.y + camDy * R.par, W);                // téléphone debout : la canopée continue jusqu'en haut de l'écran
   drawTremplins(dt);
   const pose = poseSinge(M, B, dt, autour(M, M.mode === 'swing' ? M.li : null));
@@ -1077,6 +1088,8 @@ function frame() {
     const pa = poseSinge(Ma, Ba, dt, { ancre: [ami.x, ami.y], reste: ami.L - R, devant: 99, attend: false, tend: true });
     if (peau && peau.pret) dessinerPeau(ctx, pa, peau, X, Y, S); else drawMonkey(pa, skin.ink);
   }
+  // Un halo chaud derrière le singe : la lumière du soir qui l'enveloppe, pour qu'il se détache du décor.
+  if (!scn) { const hx = X(M.x), hy = Y(M.y + 0.3), hr = S * 1.5, hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, hr); hg.addColorStop(0, `rgba(${PAL.glow},0.28)`); hg.addColorStop(1, `rgba(${PAL.glow},0)`); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hg; ctx.fillRect(hx - hr, hy - hr, hr * 2, hr * 2); ctx.globalCompositeOperation = 'source-over'; }
   if (scn) { /* la scène de fin montre les deux singes : celui de la course s'efface */ }
   else if (peau && peau.pret) dessinerPeau(ctx, pose, peau, X, Y, S);
   else { ctx.save(); ctx.translate(o, -o); drawMonkey(pose, skin.rim); ctx.restore(); drawMonkey(pose, skin.ink); }
@@ -1097,7 +1110,7 @@ function frame() {
   }
   ctx.globalAlpha = 1;
   drawTile(ctx, D.floor.c, D.TW, camX * S, D.floor.y + camDy, W);
-  ctx.fillStyle = PAL.play.bot; ctx.fillRect(0, D.floor.y + D.floor.h + camDy - 1, W, H);
+  if (!D.abime) { ctx.fillStyle = PAL.play.bot; ctx.fillRect(0, D.floor.y + D.floor.h + camDy - 1, W, H); }
   // Téléphone debout : sous les cimes, la forêt descend. Deux rangs de feuillage, une nappe de brume entre eux, les rayons du soleil qui tombent dedans, et des lucioles en haut comme en bas.
   if (D.rangs) {
     for (const R of D.rangs.bas) {
@@ -1133,6 +1146,7 @@ function frame() {
     ctx.save(); ctx.translate(sx, n.top ? -n.s * 0.3 : H + n.s * 0.3); ctx.rotate(n.rot + (n.top ? Math.PI : 0)); ctx.globalAlpha = 0.92; ctx.drawImage(D.near[n.k], -n.s / 2, -n.s, n.s, n.s); ctx.restore();
   }
   ctx.globalAlpha = 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(D.vig, 0, 0, W, H);
   if (scn) {
     const c = cadreScene(); jouerScene(ctx, scn, real * (window.LIANE.lent || 1), c, PAL.ink);          // lent : un ralenti, pour les mises au point

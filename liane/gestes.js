@@ -5,7 +5,7 @@
 // Deuxième passe (v0.22) : Romain trouvait la première « enfantine » (le selfie et son cœur). Ici, trois registres : classe, stylé, loufoque.
 // Règles : aucune bulle ni effet de dessin animé ; des gestes lents et pesés, des arrêts nets ; le perdant ne surjoue jamais, il reste digne ;
 // le loufoque est pince-sans-rire. Rien n'est la signature d'un sportif, d'un artiste ni d'un jeu : ce sont des gestes de tout le monde.
-import { compiler, NEUTRE, MAIN, OBJET, DANSES, dureeReelle } from './danse.js?v=34';
+import { compiler, NEUTRE, MAIN, OBJET, DANSES, dureeReelle } from './danse.js?v=35';
 
 export const D = 1.7;                                          // la distance entre les deux singes, d'un bassin à l'autre
 // La pose de base face à l'autre : de trois quarts, presque de profil, les bras le long du corps.

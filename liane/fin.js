@@ -2,10 +2,10 @@
 // puis fait sa danse de victoire pendant que l'Elo se décompte au-dessus de chacun.
 // Rien ici ne touche aux règles ni au résultat : la scène ne fait que montrer ce que le duel a décidé.
 // Les deux singes sont posés par le même calcul que pendant la course (singe.js) : on ne fait que leur dicter où sont leurs mains.
-import { corps, poseSinge, dessinerSinge, morpho } from './singe.js?v=34';
-import { dessinerPeau } from './peau.js?v=34';
-import { DANSES, danseDe, danseur, avancer, dessinerDanseur, dessinerBranche, dessinerOmbre, sommet, atterrir, acteur as acteur3d, jouer, libre, INTRO } from './danse.js?v=34';
-import { geste, attente, D as DUO, hautEpaule, animDe, dureeGeste, suiteDe } from './gestes.js?v=34';
+import { corps, poseSinge, dessinerSinge, morpho } from './singe.js?v=35';
+import { dessinerPeau } from './peau.js?v=35';
+import { DANSES, danseDe, danseur, avancer, dessinerDanseur, dessinerBranche, dessinerOmbre, sommet, atterrir, acteur as acteur3d, jouer, libre, INTRO } from './danse.js?v=35';
+import { geste, attente, D as DUO, hautEpaule, animDe, dureeGeste, suiteDe } from './gestes.js?v=35';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
 const lisse = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
